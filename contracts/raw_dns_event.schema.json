@@ -1,1 +1,62 @@
 
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:infoblox-dns-intelligence:schema:raw-dns-event:1.0.0",
+  "title": "Raw DNS Event",
+  "description": "Original DNS telemetry received from an upstream source, preserved before parsing or normalisation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "ingestion_timestamp",
+    "source_product",
+    "source_format",
+    "raw_message"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ingestion_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_product": {
+      "type": "string",
+      "enum": [
+        "infoblox_nios",
+        "bind",
+        "arcsight",
+        "other"
+      ]
+    },
+    "source_device": {
+      "type": ["string", "null"]
+    },
+    "source_file": {
+      "type": ["string", "null"]
+    },
+    "source_format": {
+      "type": "string",
+      "enum": [
+        "syslog",
+        "json",
+        "cef",
+        "csv",
+        "text",
+        "other"
+      ]
+    },
+    "raw_message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "raw_payload": {
+      "type": ["object", "array", "null"]
+    },
+    "correlation_id": {
+      "type": ["string", "null"]
+    }
+  }
+}
