@@ -1,1 +1,103 @@
 
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:infoblox-dns-intelligence:schema:parsed-dns-event:1.0.0",
+  "title": "Parsed DNS Event",
+  "description": "Normalised DNS event extracted from raw DNS telemetry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "raw_event_id",
+    "event_timestamp",
+    "ingestion_timestamp",
+    "source_product",
+    "event_type",
+    "parser_version",
+    "parse_status"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "raw_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingestion_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_product": {
+      "type": "string"
+    },
+    "source_device": {
+      "type": ["string", "null"]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "dns_query",
+        "dns_response",
+        "dns_error",
+        "other"
+      ]
+    },
+    "client_ip": {
+      "type": ["string", "null"],
+      "anyOf": [
+        {"format": "ipv4"},
+        {"format": "ipv6"}
+      ]
+    },
+    "resolver_ip": {
+      "type": ["string", "null"],
+      "anyOf": [
+        {"format": "ipv4"},
+        {"format": "ipv6"}
+      ]
+    },
+    "queried_domain": {
+      "type": ["string", "null"]
+    },
+    "query_type": {
+      "type": ["string", "null"]
+    },
+    "query_class": {
+      "type": ["string", "null"]
+    },
+    "response_code": {
+      "type": ["string", "null"]
+    },
+    "response_status": {
+      "type": ["string", "null"]
+    },
+    "response_time_ms": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "parser_version": {
+      "type": "string"
+    },
+    "parse_status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "partial",
+        "failed"
+      ]
+    },
+    "parse_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+
