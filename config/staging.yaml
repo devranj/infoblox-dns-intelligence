@@ -1,1 +1,40 @@
 
+environment: staging
+
+aws:
+  region: us-east-1
+  account_id: ""
+  resource_name_prefix: infoblox-dns-staging
+
+storage:
+  bucket_name: ""
+  encryption_enabled: true
+  kms_key_arn: ""
+
+sagemaker:
+  execution_role_arn: ""
+  training_instance_type: ml.m5.large
+  training_instance_count: 1
+  endpoint_instance_type: ml.m5.large
+  endpoint_instance_count: 1
+
+processing:
+  batch_size: 1000
+  parallel_workers: 4
+
+model:
+  training_enabled: true
+  automatic_deployment: false
+  approval_required: true
+
+inference:
+  endpoint_enabled: true
+
+monitoring:
+  log_retention_days: 30
+  alerting_enabled: true
+
+security:
+  private_networking_required: true
+  secrets_manager_enabled: true
+
