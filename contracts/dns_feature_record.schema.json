@@ -1,1 +1,130 @@
 
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:infoblox-dns-intelligence:schema:dns-feature-record:1.0.0",
+  "title": "DNS Behaviour Feature Record",
+  "description": "Aggregated DNS behavioural features prepared for machine learning.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "feature_record_id",
+    "client_ip",
+    "window_start",
+    "window_end",
+    "feature_schema_version",
+    "features"
+  ],
+  "properties": {
+    "feature_record_id": {
+      "type": "string"
+    },
+    "client_ip": {
+      "type": "string",
+      "anyOf": [
+        {"format": "ipv4"},
+        {"format": "ipv6"}
+      ]
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "feature_schema_version": {
+      "type": "string"
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_queries",
+        "unique_domains",
+        "unique_query_types",
+        "a_query_count",
+        "aaaa_query_count",
+        "ptr_query_count",
+        "srv_query_count",
+        "ns_query_count",
+        "mx_query_count",
+        "servfail_count",
+        "refused_count",
+        "nxdomain_count",
+        "formerr_count",
+        "repeated_query_ratio",
+        "average_domain_length",
+        "average_subdomain_depth"
+      ],
+      "properties": {
+        "total_queries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_domains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_query_types": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aaaa_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ptr_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "srv_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ns_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mx_query_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "servfail_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "refused_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nxdomain_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formerr_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeated_query_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "average_domain_length": {
+          "type": "number",
+          "minimum": 0
+        },
+        "average_subdomain_depth": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
