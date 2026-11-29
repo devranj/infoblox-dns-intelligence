@@ -1,1 +1,42 @@
 
+environment: production
+
+aws:
+  region: us-east-1
+  account_id: ""
+  resource_name_prefix: infoblox-dns-production
+
+storage:
+  bucket_name: ""
+  encryption_enabled: true
+  kms_key_arn: ""
+
+sagemaker:
+  execution_role_arn: ""
+  training_instance_type: ml.m5.large
+  training_instance_count: 1
+  endpoint_instance_type: ml.m5.large
+  endpoint_instance_count: 2
+
+processing:
+  batch_size: 2000
+  parallel_workers: 8
+
+model:
+  training_enabled: true
+  automatic_deployment: false
+  approval_required: true
+  rollback_enabled: true
+
+inference:
+  endpoint_enabled: true
+
+monitoring:
+  log_retention_days: 90
+  alerting_enabled: true
+
+security:
+  private_networking_required: true
+  secrets_manager_enabled: true
+  encryption_required: true
+
