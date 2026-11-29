@@ -5,6 +5,9 @@ Project Category: Enterprise Security Analytics | Machine Learning | MLOps | Clo
 
 Status: Architecture & Engineering Design
 
+<img width="6772" height="8308" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/41b20c03-9c8f-46cb-b762-82a094cbd9ef" />
+
+
 **Version:** 0.1.0
 
 ---
