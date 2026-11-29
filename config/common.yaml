@@ -1,1 +1,70 @@
 
+project:
+  name: infoblox-dns-intelligence
+  application_version: "0.1.0"
+  timezone: UTC
+
+logging:
+  level: INFO
+  format: json
+  include_timestamp: true
+
+data:
+  source_type: infoblox_nios
+  supported_formats:
+    - syslog
+    - json
+    - cef
+    - csv
+    - text
+
+  raw_prefix: raw/
+  quarantine_prefix: quarantine/
+  validated_prefix: validated/
+  curated_prefix: curated/
+  features_prefix: features/
+
+  timestamp_format: ISO-8601
+  preserve_raw_events: true
+
+processing:
+  batch_size: 1000
+  deduplication_enabled: true
+  malformed_event_policy: quarantine
+
+  time_window:
+    duration_seconds: 60
+    aggregation_key: client_ip
+
+features:
+  schema_version: "1.0.0"
+  include_query_type_counts: true
+  include_response_code_counts: true
+  include_domain_statistics: true
+  include_repeated_query_ratio: true
+
+model:
+  name: dns-client-behaviour-isolation-forest
+  algorithm: isolation_forest
+
+  parameters:
+    n_estimators: 200
+    max_samples: auto
+    contamination: 0.01
+    random_state: 42
+
+  evaluation:
+    require_validation: true
+    threshold_calibration_required: true
+
+inference:
+  batch_enabled: true
+  online_enabled: false
+  return_indicators: true
+
+observability:
+  cloudwatch_enabled: true
+  metrics_enabled: true
+  data_quality_monitoring: true
+  model_drift_monitoring: true
+
