@@ -1,1 +1,90 @@
 
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:infoblox-dns-intelligence:schema:prediction-response:1.0.0",
+  "title": "DNS Anomaly Prediction Response",
+  "description": "Standardised inference response from the DNS anomaly detection service.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prediction_id",
+    "client_ip",
+    "window_start",
+    "window_end",
+    "prediction_timestamp",
+    "model_name",
+    "model_version",
+    "anomaly_score",
+    "prediction",
+    "indicators",
+    "integration_status"
+  ],
+  "properties": {
+    "prediction_id": {
+      "type": "string"
+    },
+    "client_ip": {
+      "type": "string",
+      "anyOf": [
+        {"format": "ipv4"},
+        {"format": "ipv6"}
+      ]
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prediction_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_name": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "anomaly_score": {
+      "type": "number"
+    },
+    "prediction": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "anomalous"
+      ]
+    },
+    "threshold": {
+      "type": ["number", "null"]
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "event_reference_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "explanation": {
+      "type": ["string", "null"]
+    },
+    "integration_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "published",
+        "failed",
+        "not_requested"
+      ]
+    }
+  }
+}
+
