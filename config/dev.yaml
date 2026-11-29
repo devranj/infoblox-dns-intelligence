@@ -1,1 +1,39 @@
 
+environment: dev
+
+aws:
+  region: us-east-1
+  account_id: ""
+  resource_name_prefix: infoblox-dns-dev
+
+storage:
+  bucket_name: ""
+  encryption_enabled: true
+  kms_key_arn: ""
+
+sagemaker:
+  execution_role_arn: ""
+  training_instance_type: ml.m5.large
+  training_instance_count: 1
+  endpoint_instance_type: ml.m5.large
+  endpoint_instance_count: 1
+
+processing:
+  batch_size: 500
+  parallel_workers: 2
+
+model:
+  training_enabled: true
+  automatic_deployment: false
+
+inference:
+  endpoint_enabled: false
+
+monitoring:
+  log_retention_days: 14
+  alerting_enabled: false
+
+security:
+  private_networking_required: false
+  secrets_manager_enabled: true
+
