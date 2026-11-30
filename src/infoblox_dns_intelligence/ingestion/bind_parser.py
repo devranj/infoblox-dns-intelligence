@@ -27,12 +27,14 @@ QUERY_PATTERN = re.compile(
     r"client\s+@?\S+\s+"
     r"(?P<client_ip>\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]+)"
     r"(?:#\d+)?"
-    r"\s+\((?P<query_name>[^)]+)\):\s+"
+    r"\s+\([^)]+\):\s+"
     r"(?P<operation>query|response):\s+"
-    r"(?P<query_type>[A-Za-z0-9]+)\s+"
-    r"(?P<query_class>IN|CH|HS)",
+    r"(?P<query_name>\S+)\s+"
+    r"(?P<query_class>IN|CH|HS)\s+"
+    r"(?P<query_type>[A-Za-z0-9]+)",
     re.IGNORECASE,
 )
+
 
 RESOLVER_PATTERN = re.compile(
     r"resolver\s+(?P<resolver_ip>\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]+)",
