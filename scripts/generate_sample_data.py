@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 def generate(path: str, events: int = 5000, seed: int = 42) -> None:
-    rng = random.Random(seed); start = datetime.now(timezone.utc)-timedelta(hours=2)
+    if events <= 0:\n        raise ValueError("events must be positive")\n    rng = random.Random(seed); start = datetime.now(timezone.utc)-timedelta(seconds=events * 2 + 60)
     clients = [f"10.10.0.{i}" for i in range(10,30)]
     domains = ["example.com", "internal.corp", "office.example.com", "api.example.net", "cdn.example.org"]
     types = ["A","AAAA","MX","TXT","CNAME"]

@@ -41,3 +41,8 @@ variable "tags" {
   type    = map(string)
   default = { Project = "infoblox-dns-intelligence", ManagedBy = "Terraform" }
 }
+
+variable "model_package_group_name" {
+  type    = string
+  default = "infoblox-dns-models"
+}

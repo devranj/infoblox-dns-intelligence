@@ -23,7 +23,7 @@ dev = [
     "httpx>=0.27,<1.0"
 ]
 mlops = ["mlflow>=2.17,<4.0"]
-cloud = ["sagemaker>=2.230,<4.0"]
+cloud = ["sagemaker>=2.232,<3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

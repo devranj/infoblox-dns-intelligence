@@ -23,7 +23,7 @@ def run_pipeline(input_file: str | Path, output_dir: str | Path, window_seconds:
     save_model(model, out / "model.joblib")
     features.to_parquet(out / "features.parquet", index=False)
     predictions.to_csv(out / "predictions.csv", index=False)
-    pd.DataFrame([vars(x) for x in batch.quarantined_events]).to_json(out / "quarantine.json", orient="records", indent=2)
+    pd.DataFrame([vars(x) for x in batch.quarantined_events]).to_json(out / "quarantine.json", orient="records", indent=2)\n    pd.DataFrame([vars(x) for x in validation.issues]).to_json(\n        out / "validation_issues.json", orient="records", indent=2\n    )
     run_id = log_training_run(model, features.iloc[:, 2:], metrics, experiment_name) if use_mlflow else None
     report = {"source_file": str(input_file), "total_lines": batch.total_lines,
         "parsed_events": batch.successful_events, "parse_failures": batch.failed_events,
