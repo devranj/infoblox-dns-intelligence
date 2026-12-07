@@ -1,11 +1,31 @@
-from scripts.generate_sample_data import generate
+from pathlib import Path
+import subprocess
+import sys
+
 from infoblox_dns_intelligence.pipelines.local_pipeline import run_pipeline
 
 
 def test_end_to_end_local_pipeline_writes_artifacts(tmp_path):
+    repository_root = Path(__file__).resolve().parents[2]
     source = tmp_path / "sample_dns.log"
     output = tmp_path / "artifacts"
-    generate(source, events=1200, seed=101)
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(repository_root / "scripts" / "generate_sample_data.py"),
+            "--output",
+            str(source),
+            "--events",
+            "1200",
+            "--seed",
+            "101",
+        ],
+        cwd=repository_root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
     report = run_pipeline(source, output, window_seconds=30)
 
