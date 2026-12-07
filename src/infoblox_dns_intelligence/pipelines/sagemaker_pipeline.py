@@ -20,21 +20,22 @@ def build_training_pipeline(
         import boto3
         from sagemaker.inputs import TrainingInput
         from sagemaker.sklearn.estimator import SKLearn
+        from sagemaker.sklearn.model import SKLearnModel
         from sagemaker.workflow.parameters import ParameterString
         from sagemaker.workflow.pipeline import Pipeline
         from sagemaker.workflow.pipeline_context import PipelineSession
-        from sagemaker.workflow.step_collections import RegisterModel
         from sagemaker.workflow.steps import TrainingStep
+        from sagemaker.workflow.model_step import ModelStep
     except ImportError as exc:
         raise RuntimeError("Install cloud dependencies: pip install -e '.[cloud]'.") from exc
 
     session = PipelineSession(
         boto_session=boto3.Session(region_name=region),
-        default_bucket=default_bucket,
+        default_bucket=default_bucket or None,
     )
     data_uri = ParameterString(name="TrainingDataUri", default_value=training_data_uri)
     estimator = SKLearn(
-        entry_point="scripts/sagemaker_train.py",
+        entry_point="sagemaker_train.py",
         source_dir=".",
         role=role_arn,
         instance_type=instance_type,
@@ -51,10 +52,16 @@ def build_training_pipeline(
         estimator=estimator,
         inputs={"train": TrainingInput(s3_data=data_uri, content_type="application/x-parquet")},
     )
-    register_step = RegisterModel(
-        name="RegisterDnsModel",
-        estimator=estimator,
+    inference_model = SKLearnModel(
         model_data=train_step.properties.ModelArtifacts.S3ModelArtifacts,
+        role=role_arn,
+        entry_point="sagemaker_inference.py",
+        source_dir=".",
+        framework_version="1.9-0",
+        py_version="py3",
+        sagemaker_session=session,
+    )
+    register_args = inference_model.register(
         content_types=["application/json"],
         response_types=["application/json"],
         inference_instances=["ml.m5.large", "ml.m5.xlarge"],
@@ -62,6 +69,7 @@ def build_training_pipeline(
         model_package_group_name=model_package_group,
         approval_status="PendingManualApproval",
     )
+    register_step = ModelStep(name="RegisterDnsModel", step_args=register_args)
     return Pipeline(
         name=pipeline_name,
         parameters=[data_uri],
