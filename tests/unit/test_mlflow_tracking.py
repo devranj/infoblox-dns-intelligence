@@ -4,7 +4,6 @@ import pytest
 def test_mlflow_tracking_creates_a_run(tmp_path, monkeypatch):
     pytest.importorskip("mlflow")
     import mlflow
-    import pandas as pd
     from datetime import datetime, timedelta, timezone
 
     from infoblox_dns_intelligence.feature_engineering.aggregator import build_client_features

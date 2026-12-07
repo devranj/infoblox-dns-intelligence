@@ -1,7 +1,6 @@
 """Windowed DNS client behaviour feature engineering."""
 from __future__ import annotations
 from collections import Counter, defaultdict
-from datetime import timezone
 import math
 import pandas as pd
 from infoblox_dns_intelligence.ingestion.models import ParsedDNSEvent
