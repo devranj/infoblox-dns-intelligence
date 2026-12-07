@@ -81,7 +81,7 @@ def create_app(model_path: str | Path | None = None) -> FastAPI:
     def health() -> dict[str, Any]:
         return {
             "status": "ready" if path.is_file() else "not_ready",
-            "model_loaded": path.is_file(),
+            "model_available": path.is_file(),
         }
 
     @app.post("/predict")

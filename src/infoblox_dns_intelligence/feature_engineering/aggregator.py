@@ -106,8 +106,10 @@ def build_client_features(events: list[ParsedDNSEvent], window_seconds: int = 60
                 "max_qname_entropy": max(entropies),
                 "numeric_label_ratio": sum(label.isdigit() for label in labels)
                 / max(1, len(labels)),
-                "long_label_ratio": sum(length >= 40 for length in label_lengths)
-                / max(1, len(names)),
+                "long_label_ratio": sum(
+                    any(len(label) >= 40 for label in name.split(".")) for name in names
+                )
+                / total,
                 "txt_query_ratio": query_types.count("TXT") / total,
                 "aaaa_query_ratio": query_types.count("AAAA") / total,
                 "repeated_query_ratio": (total - len(domain_counts)) / total,
