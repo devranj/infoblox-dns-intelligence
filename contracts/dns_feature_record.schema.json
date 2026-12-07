@@ -1,130 +1,139 @@
-
-
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:infoblox-dns-intelligence:schema:dns-feature-record:1.0.0",
+  "$id": "urn:infoblox-dns-intelligence:schema:dns-feature-record:1.1.0",
   "title": "DNS Behaviour Feature Record",
-  "description": "Aggregated DNS behavioural features prepared for machine learning.",
+  "description": "One client/time-window row consumed by Isolation Forest training and inference.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "feature_record_id",
     "client_ip",
     "window_start",
-    "window_end",
-    "feature_schema_version",
-    "features"
+    "query_count",
+    "unique_domains",
+    "unique_query_types",
+    "servfail_count",
+    "nxdomain_count",
+    "refused_count",
+    "failure_ratio",
+    "unique_domain_ratio",
+    "mean_domain_length",
+    "max_domain_length",
+    "mean_subdomain_depth",
+    "max_subdomain_depth",
+    "mean_label_length",
+    "max_label_length",
+    "mean_qname_entropy",
+    "max_qname_entropy",
+    "numeric_label_ratio",
+    "long_label_ratio",
+    "txt_query_ratio",
+    "aaaa_query_ratio",
+    "repeated_query_ratio",
+    "queries_per_second"
   ],
   "properties": {
-    "feature_record_id": {
-      "type": "string"
-    },
     "client_ip": {
       "type": "string",
-      "anyOf": [
-        {"format": "ipv4"},
-        {"format": "ipv6"}
-      ]
+      "format": "ip-address"
     },
     "window_start": {
       "type": "string",
       "format": "date-time"
     },
-    "window_end": {
-      "type": "string",
-      "format": "date-time"
+    "query_count": {
+      "type": "integer",
+      "minimum": 0
     },
-    "feature_schema_version": {
-      "type": "string"
+    "unique_domains": {
+      "type": "integer",
+      "minimum": 0
     },
-    "features": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "total_queries",
-        "unique_domains",
-        "unique_query_types",
-        "a_query_count",
-        "aaaa_query_count",
-        "ptr_query_count",
-        "srv_query_count",
-        "ns_query_count",
-        "mx_query_count",
-        "servfail_count",
-        "refused_count",
-        "nxdomain_count",
-        "formerr_count",
-        "repeated_query_ratio",
-        "average_domain_length",
-        "average_subdomain_depth"
-      ],
-      "properties": {
-        "total_queries": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unique_domains": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "unique_query_types": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "a_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "aaaa_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "ptr_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "srv_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "ns_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "mx_query_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "servfail_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "refused_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "nxdomain_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "formerr_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "repeated_query_ratio": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "average_domain_length": {
-          "type": "number",
-          "minimum": 0
-        },
-        "average_subdomain_depth": {
-          "type": "number",
-          "minimum": 0
-        }
-      }
+    "unique_query_types": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "servfail_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nxdomain_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "refused_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failure_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "unique_domain_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "mean_domain_length": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max_domain_length": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mean_subdomain_depth": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max_subdomain_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mean_label_length": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max_label_length": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mean_qname_entropy": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max_qname_entropy": {
+      "type": "number",
+      "minimum": 0
+    },
+    "numeric_label_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "long_label_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "txt_query_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "aaaa_query_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "repeated_query_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "queries_per_second": {
+      "type": "number",
+      "minimum": 0
     }
   }
 }

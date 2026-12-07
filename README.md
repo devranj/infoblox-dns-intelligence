@@ -471,8 +471,8 @@ The project will follow these engineering standards:
 | GitHub Actions CI and manual workflows | Implemented; AWS workflow requires repository variables and OIDC |
 | Terraform S3 and GitHub OIDC baseline | Implemented; apply requires account-specific values |
 | Direct Infoblox NIOS API acquisition | Pending |
-| ArcSight ESM/Logger connectivity test | Pending; CEF serialization and TLS syslog helper are implemented |
-| FastAPI online inference service | Pending |
+| ArcSight CEF export and TLS syslog helper | Implemented; listener connectivity test pending |
+| FastAPI batch inference API | Implemented; host/endpoint deployment pending |
 | Production endpoint, monitoring and drift detection | Pending |
 
 This repository is **not yet production-deployed**. A successful local/CI run does not prove connectivity to Infoblox, ArcSight or the user's AWS account. Production rollout requires integration testing, IAM review, data validation, security controls and cost approval.
@@ -492,6 +492,7 @@ The pipeline writes:
 - `predictions.csv` – normal/anomaly scores for each client window.
 - `model.joblib` – persisted Isolation Forest model and feature schema.
 - `quarantine.json` – records rejected during parsing.
+- `validation_issues.json` – canonical event validation failures.
 - `report.json` – ingestion, validation and training summary.
 
 For MLflow tracking, install the `mlops` extra, start the private tracking server described in [mlflow/README.md](mlflow/README.md), set `MLFLOW_TRACKING_URI`, then run with `--mlflow`.
@@ -508,7 +509,25 @@ The SageMaker workflow is manually dispatched and requires these GitHub Actions 
 
 The workflow also requires an S3 URI containing curated DNS feature data. The SageMaker execution role must have scoped access to input and output S3 locations, ECR image retrieval, training jobs and Model Registry. The GitHub role must be provisioned through the Terraform baseline and reviewed before use.
 
-The pipeline registers the model with `PendingManualApproval`. It does not create or update a real-time endpoint. Endpoint deployment should be implemented as a separately approved release step after model validation.
+Terraform also creates the SageMaker Model Registry package group. The pipeline registers the model with `PendingManualApproval`. It does not create or update a real-time endpoint. Endpoint deployment should be implemented as a separately approved release step after model validation.
+
+## 18. Run the Prediction API and ArcSight Export
+
+Start the local batch inference API after running the pipeline:
+
+```bash
+MODEL_PATH=artifacts/model.joblib uvicorn infoblox_dns_intelligence.serving.api:app --host 127.0.0.1 --port 8080
+```
+
+Check `/health` and submit a POST to `/predict` with an `instances` array containing one or more rows from `features.parquet` converted to JSON. The service accepts up to 5,000 feature rows per request.
+
+Export anomalous predictions to CEF without sending them:
+
+```bash
+python scripts/export_arcsight_cef.py --input artifacts/predictions.csv --output artifacts/arcsight_anomalies.cef
+```
+
+To send over TLS TCP, set `ARCSIGHT_HOST` and optionally `ARCSIGHT_PORT`, then add `--send`. Certificate verification remains enabled by default. Test against a non-production listener before routing to the SOC.
 
 
 ---
