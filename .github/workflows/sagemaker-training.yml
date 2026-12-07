@@ -1,0 +1,39 @@
+name: SageMaker DNS Model Training
+on:
+  workflow_dispatch:
+    inputs:
+      training_data_uri:
+        description: S3 URI of curated DNS feature Parquet data
+        required: true
+        type: string
+      pipeline_name:
+        description: SageMaker pipeline name
+        required: true
+        default: infoblox-dns-training
+        type: string
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    environment: aws-ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: pip install -e ".[cloud]"
+      - name: Upsert and execute pipeline
+        env:
+          TRAINING_DATA_URI: ${{ inputs.training_data_uri }}
+          SAGEMAKER_EXECUTION_ROLE_ARN: ${{ vars.SAGEMAKER_EXECUTION_ROLE_ARN }}
+          SAGEMAKER_DEFAULT_BUCKET: ${{ vars.SAGEMAKER_DEFAULT_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          PIPELINE_NAME: ${{ inputs.pipeline_name }}
+          MLFLOW_TRACKING_URI: ${{ vars.MLFLOW_TRACKING_URI }}
+        run: python scripts/run_sagemaker_pipeline.py --training-data-uri "$TRAINING_DATA_URI" --role-arn "$SAGEMAKER_EXECUTION_ROLE_ARN" --region "$AWS_REGION" --pipeline-name "$PIPELINE_NAME" --default-bucket "$SAGEMAKER_DEFAULT_BUCKET" --mlflow-tracking-uri "$MLFLOW_TRACKING_URI"

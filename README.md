@@ -3,7 +3,7 @@ Enterprise DNS Behaviour Analytics and Anomaly Detection Platform using AWS Sage
 
 Project Category: Enterprise Security Analytics | Machine Learning | MLOps | Cloud Platform Engineering
 
-Status: Architecture & Engineering Design
+Status: Core local ML pipeline and MLOps scaffolding implemented; external AWS and enterprise integrations require environment validation
 
 <img width="6772" height="8308" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/41b20c03-9c8f-46cb-b762-82a094cbd9ef" />
 
@@ -452,26 +452,97 @@ The project will follow these engineering standards:
 - Complete operational observability.
 - Traceability across the data and model lifecycle.
 
-## 15. Project Status
+## 15. Current Implementation Status
 
-**Current status:** Architecture and GitHub engineering foundation.
+**Current delivery:** Executable local DNS behaviour pipeline, Isolation Forest model lifecycle, MLflow tracking integration, SageMaker training/registration scaffolding, GitHub Actions and a starter Terraform baseline.
 
 | Workstream | Status |
 |---|---|
-| Enterprise logical architecture | Designed |
-| GitHub repository strategy | Agreed |
-| Branching strategy | Proposed |
-| Repository structure | Proposed |
-| GitHub Actions design | Proposed |
-| AWS OIDC design | Proposed |
-| DNS data engineering | Pending |
-| ML implementation | Pending |
-| SageMaker integration | Pending |
-| ArcSight integration | Pending |
-| Production deployment | Pending |
+| Repository and configuration foundation | Implemented |
+| BIND DNS log ingestion and quarantine | Implemented |
+| Canonical event validation | Implemented |
+| DNS client/time-window feature engineering | Implemented |
+| Isolation Forest training, scoring and persistence | Implemented |
+| Synthetic DNS dataset generation | Implemented |
+| Local end-to-end CLI workflow | Implemented |
+| MLflow experiment and model artifact logging | Implemented; remote server needs configuration |
+| SageMaker training and Model Registry pipeline | Implemented as SDK pipeline code; AWS execution not yet validated |
+| SageMaker custom inference handler | Implemented; endpoint deployment not enabled |
+| GitHub Actions CI and manual workflows | Implemented; AWS workflow requires repository variables and OIDC |
+| Terraform S3 and GitHub OIDC baseline | Implemented; apply requires account-specific values |
+| Direct Infoblox NIOS API acquisition | Pending |
+| ArcSight CEF export and TLS syslog helper | Implemented; listener connectivity test pending |
+| FastAPI batch inference API | Implemented; host/endpoint deployment pending |
+| Production endpoint, monitoring and drift detection | Pending |
+
+This repository is **not yet production-deployed**. A successful local/CI run does not prove connectivity to Infoblox, ArcSight or the user's AWS account. Production rollout requires integration testing, IAM review, data validation, security controls and cost approval.
+
+## 16. Run the Local Pipeline
+
+Install dependencies and generate a synthetic DNS log:
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/generate_sample_data.py --events 10000
+python scripts/run_pipeline.py --input data/sample_dns.log --output artifacts
+```
+
+The pipeline writes:
+- `features.parquet` – aggregated client behaviour features.
+- `predictions.csv` – normal/anomaly scores for each client window.
+- `model.joblib` – persisted Isolation Forest model and feature schema.
+- `quarantine.json` – records rejected during parsing.
+- `validation_issues.json` – canonical event validation failures.
+- `report.json` – ingestion, validation and training summary.
+
+For MLflow tracking, install the `mlops` extra, start the private tracking server described in [mlflow/README.md](mlflow/README.md), set `MLFLOW_TRACKING_URI`, then run with `--mlflow`.
+
+## 17. AWS and SageMaker Setup
+
+The SageMaker workflow is manually dispatched and requires these GitHub Actions repository/environment variables:
+
+- `AWS_GITHUB_ACTIONS_ROLE_ARN` – role trusted by GitHub OIDC.
+- `AWS_REGION` – target AWS Region.
+- `SAGEMAKER_EXECUTION_ROLE_ARN` – SageMaker training/pipeline role.
+- `SAGEMAKER_DEFAULT_BUCKET` – bucket used to upload source bundles and pipeline artifacts.
+- `MLFLOW_TRACKING_URI` – optional private MLflow URL reachable by the training job.
+
+The workflow also requires an S3 URI containing curated DNS feature data. The SageMaker execution role must have scoped access to input and output S3 locations, ECR image retrieval, training jobs and Model Registry. The GitHub role must be provisioned through the Terraform baseline and reviewed before use.
+
+Terraform also creates the SageMaker Model Registry package group. The pipeline registers the model with `PendingManualApproval`. It does not create or update a real-time endpoint. Endpoint deployment should be implemented as a separately approved release step after model validation.
+
+## 18. Run the Prediction API and ArcSight Export
+
+Start the local batch inference API after running the pipeline:
+
+```bash
+MODEL_PATH=artifacts/model.joblib uvicorn infoblox_dns_intelligence.serving.api:app --host 127.0.0.1 --port 8080
+```
+
+Check `/health` and submit a POST to `/predict` with an `instances` array containing one or more rows from `features.parquet` converted to JSON. The service accepts up to 5,000 feature rows per request.
+
+Export anomalous predictions to CEF without sending them:
+
+```bash
+python scripts/export_arcsight_cef.py --input artifacts/predictions.csv --output artifacts/arcsight_anomalies.cef
+```
+
+To send over TLS TCP, set `ARCSIGHT_HOST` and optionally `ARCSIGHT_PORT`, then add `--send`. Certificate verification remains enabled by default. Test against a non-production listener before routing to the SOC.
+
 
 ---
 
 **Project:** Infoblox DNS Intelligence Platform
 
 **Engineering Focus:** Enterprise Security Analytics, AWS MLOps, Machine Learning, Cloud Platform Engineering and Security Operations Integration.
+
+
+## 19. Evaluate Against Labelled DNS Data
+
+The Isolation Forest training run reports training diagnostics, not accuracy. To calculate precision, recall, F1 and a confusion matrix, create a separate held-out labels CSV with `client_ip`, `window_start` and `label` columns. Accepted labels are `normal`/`benign`/`1` and `anomaly`/`anomalous`/`malicious`/`-1`.
+
+```bash
+python scripts/evaluate_model.py --predictions artifacts/predictions.csv --labels data/holdout_labels.csv --output artifacts/evaluation.json
+```
+
+Only matched client/window rows are evaluated. The report includes unmatched row counts. Do not use synthetic training data as a substitute for a production holdout set.

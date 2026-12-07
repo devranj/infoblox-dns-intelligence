@@ -55,9 +55,10 @@ def validate_dns_event(
     """
 
     if isinstance(event, ParsedDNSEvent):
-        return ParsedDNSEvent.model_validate(
-            event.model_dump()
-        )
+        return ParsedDNSEvent.model_validate(event.model_dump())
+
+    if not isinstance(event, dict):
+        raise TypeError("DNS event must be a ParsedDNSEvent or dictionary")
 
     return ParsedDNSEvent.model_validate(event)
 
