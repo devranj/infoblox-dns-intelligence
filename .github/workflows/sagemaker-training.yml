@@ -32,6 +32,7 @@ jobs:
         env:
           TRAINING_DATA_URI: ${{ inputs.training_data_uri }}
           SAGEMAKER_EXECUTION_ROLE_ARN: ${{ vars.SAGEMAKER_EXECUTION_ROLE_ARN }}
+          SAGEMAKER_DEFAULT_BUCKET: ${{ vars.SAGEMAKER_DEFAULT_BUCKET }}
           AWS_REGION: ${{ vars.AWS_REGION }}
           PIPELINE_NAME: ${{ inputs.pipeline_name }}
-        run: python scripts/run_sagemaker_pipeline.py --training-data-uri "$TRAINING_DATA_URI" --role-arn "$SAGEMAKER_EXECUTION_ROLE_ARN" --region "$AWS_REGION" --pipeline-name "$PIPELINE_NAME"
+        run: python scripts/run_sagemaker_pipeline.py --training-data-uri "$TRAINING_DATA_URI" --role-arn "$SAGEMAKER_EXECUTION_ROLE_ARN" --region "$AWS_REGION" --pipeline-name "$PIPELINE_NAME" --default-bucket "$SAGEMAKER_DEFAULT_BUCKET"

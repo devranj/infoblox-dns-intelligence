@@ -1,20 +1,33 @@
 """Create/update and execute the SageMaker training pipeline."""
 import argparse
 import os
+
 from infoblox_dns_intelligence.pipelines.sagemaker_pipeline import build_training_pipeline
 
-def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("--training-data-uri",default=os.getenv("TRAINING_DATA_URI"),required=False)
-    p.add_argument("--role-arn",default=os.getenv("SAGEMAKER_EXECUTION_ROLE_ARN"),required=False)
-    p.add_argument("--region",default=os.getenv("AWS_REGION","us-east-1"))
-    p.add_argument("--pipeline-name",default="infoblox-dns-training")
-    a=p.parse_args()
-    if not a.training_data_uri or not a.role_arn:
-        p.error("--training-data-uri and --role-arn (or corresponding environment variables) are required")
-    pipeline=build_training_pipeline(role_arn=a.role_arn,training_data_uri=a.training_data_uri,
-        pipeline_name=a.pipeline_name,region=a.region)
-    pipeline.upsert(role_arn=a.role_arn)
-    execution=pipeline.start(execution_display_name="dns-training-manual")
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--training-data-uri", default=os.getenv("TRAINING_DATA_URI"))
+    parser.add_argument("--role-arn", default=os.getenv("SAGEMAKER_EXECUTION_ROLE_ARN"))
+    parser.add_argument("--region", default=os.getenv("AWS_REGION", "us-east-1"))
+    parser.add_argument("--pipeline-name", default=os.getenv("PIPELINE_NAME", "infoblox-dns-training"))
+    parser.add_argument("--default-bucket", default=os.getenv("SAGEMAKER_DEFAULT_BUCKET"))
+    args = parser.parse_args()
+    if not args.training_data_uri or not args.role_arn:
+        parser.error(
+            "--training-data-uri and --role-arn (or their environment variables) are required"
+        )
+    pipeline = build_training_pipeline(
+        role_arn=args.role_arn,
+        training_data_uri=args.training_data_uri,
+        pipeline_name=args.pipeline_name,
+        region=args.region,
+        default_bucket=args.default_bucket,
+    )
+    pipeline.upsert(role_arn=args.role_arn)
+    execution = pipeline.start(execution_display_name="dns-training-manual")
     print(execution.arn)
-if __name__=="__main__": main()
+
+
+if __name__ == "__main__":
+    main()
