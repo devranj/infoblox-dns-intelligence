@@ -11,7 +11,7 @@ def test_mlflow_tracking_creates_a_run(tmp_path, monkeypatch):
     from infoblox_dns_intelligence.ml.model import train_model
     from infoblox_dns_intelligence.ml.tracking import log_training_run
 
-    tracking_uri = (tmp_path / "tracking").as_uri()
+    tracking_uri = f"sqlite:///{(tmp_path / 'tracking.db').as_posix()}"
     monkeypatch.setenv("MLFLOW_TRACKING_URI", tracking_uri)
     events = [
         ParsedDNSEvent(
