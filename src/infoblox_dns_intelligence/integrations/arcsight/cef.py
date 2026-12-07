@@ -25,8 +25,7 @@ def prediction_to_cef(record: dict[str, Any], severity: int = 5) -> str:
     event_id = _escape(record.get("event_id", f"{client}-{window}"))
     extension = (
         f"src={client} cs1={score:.6f} cs1Label=anomalyScore "
-        f"cs2={window} cs2Label=windowStart externalId={event_id} "
-        "deviceVendor=Infoblox deviceProduct=DNS-Intelligence"
+        f"cs2={window} cs2Label=windowStart externalId={event_id}"
     )
     return (
         "CEF:0|Kodestree|Infoblox DNS Intelligence|0.1.0|DNS-ANOMALY|"
