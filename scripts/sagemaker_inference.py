@@ -10,7 +10,7 @@ import pandas as pd
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE_ROOT / "src"))
 
-from infoblox_dns_intelligence.ml.model import load_model, predict
+from infoblox_dns_intelligence.ml.model import load_model, predict  # noqa: E402
 
 
 def model_fn(model_dir: str):

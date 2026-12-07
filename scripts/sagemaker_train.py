@@ -13,8 +13,8 @@ import pandas as pd
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE_ROOT / "src"))
 
-from infoblox_dns_intelligence.ml.model import save_model, train_model
-from infoblox_dns_intelligence.ml.tracking import log_training_run
+from infoblox_dns_intelligence.ml.model import save_model, train_model  # noqa: E402
+from infoblox_dns_intelligence.ml.tracking import log_training_run  # noqa: E402
 
 
 def _load_training_data(channel_dir: str) -> pd.DataFrame:

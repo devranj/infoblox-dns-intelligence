@@ -3,10 +3,15 @@
 For local development:
 
 ```bash
-pip install -e ".[dev]" "mlflow>=2.17,<4.0"
+pip install -e ".[mlops,dev]"
 mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts
 ```
 
-Set `MLFLOW_TRACKING_URI=http://127.0.0.1:5000` and run `python scripts/run_pipeline.py --input data/sample_dns.log --mlflow`.
+Set MLFLOW_TRACKING_URI=http://127.0.0.1:5000 and run:
 
-For shared AWS deployment, use a private network endpoint, an encrypted S3 bucket for artifacts, and a managed relational backend store. Do not expose the tracking server publicly. Do not use the permissive Docker default in a production deployment; configure host allow-lists, authentication via a trusted reverse proxy, TLS, IAM/network controls and a persistent backend.
+```bash
+python scripts/generate_sample_data.py --events 10000
+python scripts/run_pipeline.py --input data/sample_dns.log --mlflow
+```
+
+For SageMaker training, set MLFLOW_TRACKING_URI in the training job environment. The training image installs the dependencies in the repository requirements.txt. Use a private MLflow endpoint reachable from the training VPC. For shared deployment, use an encrypted S3 artifact bucket and a managed relational backend store. Do not expose the tracking server publicly; configure TLS, authentication, private networking and host restrictions.
