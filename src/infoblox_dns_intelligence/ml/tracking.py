@@ -40,5 +40,9 @@ def log_training_run(
         )
         mlflow.log_metrics(metrics)
         mlflow.log_dict({"feature_columns": list(features.columns)}, "feature_schema.json")
-        mlflow.sklearn.log_model(\n            model, artifact_path="model", serialization_format="cloudpickle"\n        )
+        mlflow.sklearn.log_model(
+            model,
+            artifact_path="model",
+            serialization_format="cloudpickle",
+        )
         return run.info.run_id
