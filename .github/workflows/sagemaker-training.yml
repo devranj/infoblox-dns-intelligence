@@ -25,7 +25,7 @@ jobs:
           python-version: "3.11"
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_SAGEMAKER_PIPELINE_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_GITHUB_ACTIONS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
       - run: pip install -e ".[cloud]"
       - name: Upsert and execute pipeline
