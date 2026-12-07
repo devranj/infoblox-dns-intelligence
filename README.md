@@ -535,3 +535,14 @@ To send over TLS TCP, set `ARCSIGHT_HOST` and optionally `ARCSIGHT_PORT`, then a
 **Project:** Infoblox DNS Intelligence Platform
 
 **Engineering Focus:** Enterprise Security Analytics, AWS MLOps, Machine Learning, Cloud Platform Engineering and Security Operations Integration.
+
+
+## 19. Evaluate Against Labelled DNS Data
+
+The Isolation Forest training run reports training diagnostics, not accuracy. To calculate precision, recall, F1 and a confusion matrix, create a separate held-out labels CSV with `client_ip`, `window_start` and `label` columns. Accepted labels are `normal`/`benign`/`1` and `anomaly`/`anomalous`/`malicious`/`-1`.
+
+```bash
+python scripts/evaluate_model.py --predictions artifacts/predictions.csv --labels data/holdout_labels.csv --output artifacts/evaluation.json
+```
+
+Only matched client/window rows are evaluated. The report includes unmatched row counts. Do not use synthetic training data as a substitute for a production holdout set.
