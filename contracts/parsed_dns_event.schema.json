@@ -20,18 +20,34 @@
       "format": "date-time"
     },
     "client_ip": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "ip-address"
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "ipv4"
+        },
+        {
+          "type": "string",
+          "format": "ipv6"
+        }
+      ]
     },
     "resolver_ip": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "ip-address"
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "ipv4"
+        },
+        {
+          "type": "string",
+          "format": "ipv6"
+        }
+      ]
     },
     "query_name": {
       "type": "string",
@@ -70,11 +86,19 @@
       ]
     },
     "response_ip": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "ip-address"
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "ipv4"
+        },
+        {
+          "type": "string",
+          "format": "ipv6"
+        }
+      ]
     },
     "source_type": {
       "type": "string",

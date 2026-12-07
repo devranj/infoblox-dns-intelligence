@@ -33,8 +33,16 @@
   ],
   "properties": {
     "client_ip": {
-      "type": "string",
-      "format": "ip-address"
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "ipv4"
+        },
+        {
+          "type": "string",
+          "format": "ipv6"
+        }
+      ]
     },
     "window_start": {
       "type": "string",

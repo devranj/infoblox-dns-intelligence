@@ -112,3 +112,15 @@ def test_event_id_is_deterministic():
     second = parse_bind_query_log(VALID_BIND_LOG)
 
     assert first.event_id == second.event_id
+
+
+def test_response_code_is_normalized_from_bind_status():
+    from infoblox_dns_intelligence.ingestion.models import DNSResponseCode
+
+    raw = (
+        "08-Dec-2026 00:00:00: client @0x1234 10.1.2.3#53000 "
+        "(resolver): query: suspicious.example.test IN TXT status: SERVFAIL"
+    )
+    event = parse_bind_query_log(raw)
+    assert event.response_code == DNSResponseCode.SERVFAIL
+    assert event.event_metadata["response_code_raw"] == "SERVFAIL"
