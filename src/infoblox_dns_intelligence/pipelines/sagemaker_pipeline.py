@@ -14,6 +14,7 @@ def build_training_pipeline(
     instance_type: str = "ml.m5.large",
     output_path: str | None = None,
     default_bucket: str | None = None,
+    mlflow_tracking_uri: str | None = None,
 ) -> Any:
     """Create a training and manual-registration pipeline; does not deploy an endpoint."""
     try:
@@ -46,6 +47,7 @@ def build_training_pipeline(
         output_path=output_path,
         sagemaker_session=session,
         base_job_name="infoblox-dns-train",
+        environment={"MLFLOW_TRACKING_URI": mlflow_tracking_uri} if mlflow_tracking_uri else {},
     )
     train_step = TrainingStep(
         name="TrainDnsIsolationForest",
