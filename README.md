@@ -3,7 +3,7 @@ Enterprise DNS Behaviour Analytics and Anomaly Detection Platform using AWS Sage
 
 Project Category: Enterprise Security Analytics | Machine Learning | MLOps | Cloud Platform Engineering
 
-Status: Architecture & Engineering Design
+Status: Core local ML pipeline and MLOps scaffolding implemented; external AWS and enterprise integrations require environment validation
 
 <img width="6772" height="8308" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/41b20c03-9c8f-46cb-b762-82a094cbd9ef" />
 
@@ -452,23 +452,64 @@ The project will follow these engineering standards:
 - Complete operational observability.
 - Traceability across the data and model lifecycle.
 
-## 15. Project Status
+## 15. Current Implementation Status
 
-**Current status:** Architecture and GitHub engineering foundation.
+**Current delivery:** Executable local DNS behaviour pipeline, Isolation Forest model lifecycle, MLflow tracking integration, SageMaker training/registration scaffolding, GitHub Actions and a starter Terraform baseline.
 
 | Workstream | Status |
 |---|---|
-| Enterprise logical architecture | Designed |
-| GitHub repository strategy | Agreed |
-| Branching strategy | Proposed |
-| Repository structure | Proposed |
-| GitHub Actions design | Proposed |
-| AWS OIDC design | Proposed |
-| DNS data engineering | Pending |
-| ML implementation | Pending |
-| SageMaker integration | Pending |
-| ArcSight integration | Pending |
-| Production deployment | Pending |
+| Repository and configuration foundation | Implemented |
+| BIND DNS log ingestion and quarantine | Implemented |
+| Canonical event validation | Implemented |
+| DNS client/time-window feature engineering | Implemented |
+| Isolation Forest training, scoring and persistence | Implemented |
+| Synthetic DNS dataset generation | Implemented |
+| Local end-to-end CLI workflow | Implemented |
+| MLflow experiment and model artifact logging | Implemented; remote server needs configuration |
+| SageMaker training and Model Registry pipeline | Implemented as SDK pipeline code; AWS execution not yet validated |
+| SageMaker custom inference handler | Implemented; endpoint deployment not enabled |
+| GitHub Actions CI and manual workflows | Implemented; AWS workflow requires repository variables and OIDC |
+| Terraform S3 and GitHub OIDC baseline | Implemented; apply requires account-specific values |
+| Direct Infoblox NIOS API acquisition | Pending |
+| ArcSight ESM/Logger connectivity test | Pending; CEF serialization and TLS syslog helper are implemented |
+| FastAPI online inference service | Pending |
+| Production endpoint, monitoring and drift detection | Pending |
+
+This repository is **not yet production-deployed**. A successful local/CI run does not prove connectivity to Infoblox, ArcSight or the user's AWS account. Production rollout requires integration testing, IAM review, data validation, security controls and cost approval.
+
+## 16. Run the Local Pipeline
+
+Install dependencies and generate a synthetic DNS log:
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/generate_sample_data.py --events 10000
+python scripts/run_pipeline.py --input data/sample_dns.log --output artifacts
+```
+
+The pipeline writes:
+- `features.parquet` – aggregated client behaviour features.
+- `predictions.csv` – normal/anomaly scores for each client window.
+- `model.joblib` – persisted Isolation Forest model and feature schema.
+- `quarantine.json` – records rejected during parsing.
+- `report.json` – ingestion, validation and training summary.
+
+For MLflow tracking, install the `mlops` extra, start the private tracking server described in [mlflow/README.md](mlflow/README.md), set `MLFLOW_TRACKING_URI`, then run with `--mlflow`.
+
+## 17. AWS and SageMaker Setup
+
+The SageMaker workflow is manually dispatched and requires these GitHub Actions repository/environment variables:
+
+- `AWS_GITHUB_ACTIONS_ROLE_ARN` – role trusted by GitHub OIDC.
+- `AWS_REGION` – target AWS Region.
+- `SAGEMAKER_EXECUTION_ROLE_ARN` – SageMaker training/pipeline role.
+- `SAGEMAKER_DEFAULT_BUCKET` – bucket used to upload source bundles and pipeline artifacts.
+- `MLFLOW_TRACKING_URI` – optional private MLflow URL reachable by the training job.
+
+The workflow also requires an S3 URI containing curated DNS feature data. The SageMaker execution role must have scoped access to input and output S3 locations, ECR image retrieval, training jobs and Model Registry. The GitHub role must be provisioned through the Terraform baseline and reviewed before use.
+
+The pipeline registers the model with `PendingManualApproval`. It does not create or update a real-time endpoint. Endpoint deployment should be implemented as a separately approved release step after model validation.
+
 
 ---
 
