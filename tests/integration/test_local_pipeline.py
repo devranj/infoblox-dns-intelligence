@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from scripts.generate_sample_data import generate
 from infoblox_dns_intelligence.pipelines.local_pipeline import run_pipeline
 
