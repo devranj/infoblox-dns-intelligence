@@ -62,6 +62,7 @@ data "aws_iam_policy_document" "github_assume_role" {
       variable = "token.actions.githubusercontent.com:sub"
       values = [
         "repo:${var.github_repository}:ref:refs/heads/main",
+        "repo:${var.github_repository}:environment:aws-ml",
         "repo:${var.github_repository}:pull_request"
       ]
     }

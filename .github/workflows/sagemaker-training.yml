@@ -27,6 +27,19 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_GITHUB_ACTIONS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify AWS identity and required configuration
+        env:
+          ROLE_ARN: ${{ vars.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          REGION: ${{ vars.AWS_REGION }}
+          SAGEMAKER_ROLE: ${{ vars.SAGEMAKER_EXECUTION_ROLE_ARN }}
+          DEFAULT_BUCKET: ${{ vars.SAGEMAKER_DEFAULT_BUCKET }}
+        run: |
+          test -n "$ROLE_ARN" || (echo "Missing AWS_GITHUB_ACTIONS_ROLE_ARN" && exit 1)
+          test -n "$REGION" || (echo "Missing AWS_REGION" && exit 1)
+          test -n "$SAGEMAKER_ROLE" || (echo "Missing SAGEMAKER_EXECUTION_ROLE_ARN" && exit 1)
+          test -n "$DEFAULT_BUCKET" || (echo "Missing SAGEMAKER_DEFAULT_BUCKET" && exit 1)
+          aws sts get-caller-identity
+          aws s3api head-bucket --bucket "$DEFAULT_BUCKET"
       - run: pip install -e ".[cloud]"
       - name: Upsert and execute pipeline
         env:
